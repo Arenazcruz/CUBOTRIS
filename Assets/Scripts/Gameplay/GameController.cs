@@ -46,7 +46,7 @@ namespace Cubotris.Gameplay
         private void Start()
         {
             var resumed=GameSave.TakeResume();
-            Session = resumed ?? new CubotrisSession(settings: fallSettings, garbageSettings: garbageSettings, mode: GameSelection.Mode, practiceFace: GameSelection.PracticeFace);
+            Session = resumed ?? new CubotrisSession(settings: fallSettings, garbageSettings: garbageSettings, mode: GameSelection.Mode, practiceFace: GameSelection.PracticeFace, lineRule: GameSelection.LineRule);
             IsPaused=resumed!=null;Time.timeScale=IsPaused?0:1;
             if(IsPaused)ResetInput();
             RecordStatistics(RunOutcome.Started);
@@ -139,7 +139,7 @@ namespace Cubotris.Gameplay
             Abandon();
             runClosed=false;SaveNotice=null;LeavingWithSave=false;
             finishedRecord = null;
-            Session = new CubotrisSession(settings: fallSettings, garbageSettings: garbageSettings, mode: Session.Mode, practiceFace: Session.IsPractice?Session.ActiveFace:-1);
+            Session = new CubotrisSession(settings: fallSettings, garbageSettings: garbageSettings, mode: Session.Mode, practiceFace: Session.IsPractice?Session.ActiveFace:-1, lineRule: GameSelection.LineRule);
             RecordStatistics(RunOutcome.Started);
             timedFrame = Time.frameCount;
             faceTransition.ResetFlip();
