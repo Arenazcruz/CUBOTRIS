@@ -75,7 +75,9 @@ namespace Cubotris.Gameplay
             DestroyOutgoing();
             outgoing = Instantiate(boardView.gameObject, boardView.transform.parent);
             outgoing.name = "OutgoingFace";
-            DestroyImmediate(outgoing.GetComponent<BoardView>());
+            var frozenView = outgoing.GetComponent<BoardView>();
+            frozenView.enabled = false;
+            Destroy(frozenView);
 
             // The real board becomes the incoming face, waiting on the right side of the cube.
             boardView.Render(value.Game, showGhost: false);
@@ -119,7 +121,13 @@ namespace Cubotris.Gameplay
         /// <summary>Puts the board back to its normal orientation immediately.</summary>
         public void ResetFlip()
         {
-            flipFrom = flipTo = flipAngle = flipElapsed = 0;
+            RestoreOrientation(false);
+        }
+
+        public void RestoreOrientation(bool upsideDown)
+        {
+            flipFrom = flipTo = flipAngle = upsideDown ? 180f : 0f;
+            flipElapsed = 0;
             if (hasOrigin && !IsPlaying) ApplyPose(boardView.transform, 0);
         }
 
@@ -129,12 +137,14 @@ namespace Cubotris.Gameplay
             float turn = 90f * t;
             float outAngle = turn;          // 0° -> 90°: turns away to the left
             float inAngle = turn - 90f;     // -90° -> 0°: comes in from the right
+            // Two visible cube faces would otherwise cover the adjacent HUD panels.
+            float widthScale = 1f / Mathf.Max(1f, Mathf.Cos(turn * Mathf.Deg2Rad) + Mathf.Sin(turn * Mathf.Deg2Rad));
             if (outgoing != null)
             {
-                ApplyPose(outgoing.transform, outAngle);
+                ApplyPose(outgoing.transform, outAngle, widthScale);
                 SetOpacity(outgoing.transform, Mathf.Lerp(edgeOpacity, 1, Mathf.Cos(outAngle * Mathf.Deg2Rad)));
             }
-            ApplyPose(boardView.transform, inAngle);
+            ApplyPose(boardView.transform, inAngle, widthScale);
             SetOpacity(boardView.transform, Mathf.Lerp(edgeOpacity, 1, Mathf.Cos(inAngle * Mathf.Deg2Rad)));
         }
 
@@ -153,17 +163,18 @@ namespace Cubotris.Gameplay
         }
 
         /// <summary>Places a face of a cube (whose centre is halfWidth behind the board) at the given yaw.</summary>
-        private void ApplyPose(Transform target, float angleY)
+        private void ApplyPose(Transform target, float angleY, float widthScale = 1f)
         {
             float rad = angleY * Mathf.Deg2Rad;
             var rotation = originRotation * Quaternion.Euler(0, angleY, 0);
             Vector3 frontCenter = origin + originRotation * Vector3.Scale(originScale, pivotLocal);
-            Vector3 cubeOffset = originRotation * new Vector3(-halfWidth * Mathf.Sin(rad), 0, halfWidth * (1 - Mathf.Cos(rad)));
-            Vector3 position = frontCenter + cubeOffset - rotation * Vector3.Scale(originScale, pivotLocal);
+            Vector3 scale = new Vector3(originScale.x * widthScale, originScale.y, originScale.z);
+            Vector3 cubeOffset = originRotation * new Vector3(-halfWidth * Mathf.Sin(rad), 0, halfWidth * (1 - Mathf.Cos(rad))) * widthScale;
+            Vector3 position = frontCenter + cubeOffset - rotation * Vector3.Scale(scale, pivotLocal);
             // Upside-down flip: rotate the whole cube pose around the board centre on the horizontal axis.
             var flip = originRotation * Quaternion.Euler(flipAngle, 0, 0) * Quaternion.Inverse(originRotation);
             target.localRotation = flip * rotation;
-            target.localScale = originScale;
+            target.localScale = scale;
             target.localPosition = frontCenter + flip * (position - frontCenter);
         }
 

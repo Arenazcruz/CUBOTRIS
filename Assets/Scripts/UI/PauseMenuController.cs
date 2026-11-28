@@ -23,12 +23,15 @@ namespace Cubotris.UI
         private void Update()
         {
             pauseButton.interactable = game.Model != null && !game.Model.IsGameOver && !leaving;
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) TogglePause();
+            if(game.IsPaused && !pausePanel.activeSelf && !optionsPanel.activeSelf && SettingsOverlay.OpenCount==0)
+            {pausePanel.SetActive(true);Select(resumeButton);}
+            if (SettingsOverlay.OpenCount == 0 && !ControlBindings.Capturing && Keyboard.current != null
+                && (Keyboard.current.escapeKey.wasPressedThisFrame || ControlBindings.Pressed(GameAction.Pause))) TogglePause();
             if (EventSystem.current != null)
             {
                 // Pointer clicks can still open PAUSA; keyboard UI input belongs only to an open menu.
                 bool menuOpen = game.Model != null && (game.IsPaused || game.Model.IsGameOver);
-                EventSystem.current.sendNavigationEvents = menuOpen;
+                EventSystem.current.sendNavigationEvents = menuOpen && !ControlBindings.Capturing;
                 if (!menuOpen && EventSystem.current.currentSelectedGameObject != null)
                     EventSystem.current.SetSelectedGameObject(null);
             }
@@ -87,6 +90,7 @@ namespace Cubotris.UI
         {
             if (!game.IsPaused || optionsPanel.activeSelf || !CanTransition()) return;
             leaving = true;
+            game.Abandon();
             Time.timeScale = 1;
             SceneManager.LoadScene("MainMenu");
         }

@@ -1,24 +1,24 @@
 using UnityEngine;
 using UnityEngine.UI;
+using Cubotris.Gameplay;
 
 namespace Cubotris.UI
 {
     [DisallowMultipleComponent]
     public sealed class OptionsController : MonoBehaviour
     {
-        public const string MusicVolumeKey = "Cubotris.Audio.MusicVolumePercent";
-        public const string EffectsVolumeKey = "Cubotris.Audio.EffectsVolumePercent";
-        public const int DefaultMusicVolume = 70;
-        public const int DefaultEffectsVolume = 80;
+        public const string MusicVolumeKey = AudioVolumes.MusicKey;
+        public const string EffectsVolumeKey = AudioVolumes.EffectsKey;
+        public const int DefaultMusicVolume = AudioVolumes.DefaultMusic;
+        public const int DefaultEffectsVolume = AudioVolumes.DefaultEffects;
 
         [SerializeField] private Slider musicSlider;
         [SerializeField] private Slider effectsSlider;
         [SerializeField] private Text musicValueText;
         [SerializeField] private Text effectsValueText;
 
-        // Normalized values for a future audio system, also available while this panel is closed.
-        public static float MusicVolume => ReadPercentage(MusicVolumeKey, DefaultMusicVolume) / 100f;
-        public static float EffectsVolume => ReadPercentage(EffectsVolumeKey, DefaultEffectsVolume) / 100f;
+        public static float MusicVolume => AudioVolumes.Music;
+        public static float EffectsVolume => AudioVolumes.Effects;
 
         private void OnEnable()
         {
@@ -54,8 +54,7 @@ namespace Cubotris.UI
 
         private static void SavePercentage(string key, int percentage)
         {
-            PlayerPrefs.SetInt(key, percentage);
-            PlayerPrefs.Save();
+            AudioVolumes.Save(key, percentage);
         }
     }
 }
