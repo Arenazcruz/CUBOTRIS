@@ -28,12 +28,23 @@ namespace Cubotris.Gameplay
         private readonly double[] intervals = new double[FaceCount];
         private readonly int[] pendingRows = new int[FaceCount];
         private readonly StatefulRandom garbageRandom;
+        public const int FaceWidth = 10;
+        // En Modo Vuelta la velocidad sube cada 3 vueltas en vez de cada 10 líneas.
+        public const int RingLinesPerStep = 3;
+        public LineRuleKind LineRule { get; }
+        private readonly RingLineRule ringRule;
+        private static readonly IReadOnlyList<int[]> NoLoops = Array.AsReadOnly(new int[0][]);
+        /// <summary>Vueltas borradas en el último fijado (vacío en Clásico). Las vistas las leen para animar.</summary>
+        public IReadOnlyList<int[]> LastLoops => ringRule?.LastLoops ?? NoLoops;
 
-        public CubotrisSession(IPieceSource source = null, FallSettings settings = null, GarbageSettings garbageSettings = null, int? garbageSeed = null, DifficultyMode mode = DifficultyMode.Normal, int practiceFace = -1)
+        public CubotrisSession(IPieceSource source = null, FallSettings settings = null, GarbageSettings garbageSettings = null, int? garbageSeed = null, DifficultyMode mode = DifficultyMode.Normal, int practiceFace = -1, LineRuleKind lineRule = LineRuleKind.Clasico)
         {
             if(!Enum.IsDefined(typeof(DifficultyMode),mode))throw new ArgumentOutOfRangeException(nameof(mode));
             if(practiceFace < -1 || practiceFace >= FaceCount)throw new ArgumentOutOfRangeException(nameof(practiceFace));
+            if(!Enum.IsDefined(typeof(LineRuleKind),lineRule))throw new ArgumentOutOfRangeException(nameof(lineRule));
             IsPractice=practiceFace>=0;ActiveFace=IsPractice?practiceFace:0;
+            // Una cara sola no puede cerrar un anillo: la práctica siempre usa las reglas clásicas.
+            LineRule=IsPractice?LineRuleKind.Clasico:lineRule;
             Mode=mode;
             garbageSettings ??= new GarbageSettings();
             garbageRandom = new StatefulRandom(garbageSeed);
@@ -44,7 +55,13 @@ namespace Cubotris.Gameplay
                 intervals[i] = DifficultyRules.GarbageInterval(mode,garbageSettings.IntervalFor(i));
             }
             Faces = Array.AsReadOnly(boards);
-            Game = new TetrisGame(boards[ActiveFace], source, DifficultyRules.Fall(mode,settings), AdvanceFace, ApplyPendingGarbage);
+            var fall = DifficultyRules.Fall(mode,settings);
+            if (LineRule == LineRuleKind.Vuelta)
+            {
+                ringRule = new RingLineRule(Faces, FaceWidth);
+                fall.linesPerStep = RingLinesPerStep; // Fall ya devuelve una copia: no se toca la configuración original.
+            }
+            Game = new TetrisGame(boards[ActiveFace], source, fall, AdvanceFace, ApplyPendingGarbage, ringRule);
         }
 
         public double FaceElapsedSeconds(int face) => elapsed[face];
@@ -69,11 +86,13 @@ namespace Cubotris.Gameplay
             totalFaceLines[ActiveFace] += Game.LastClearCount;
             if(!IsPractice)
             {
-                if(Game.LastClearCount>0)CycleClearMask|=1<<ActiveFace;
+                // En Vuelta cada vuelta ya pasa por las 4 caras: el bonus de 4 caras se apaga.
+                bool rotationBonus=LineRule==LineRuleKind.Clasico;
+                if(rotationBonus && Game.LastClearCount>0)CycleClearMask|=1<<ActiveFace;
                 if(ActiveFace==FaceCount-1)
                 {
                     CompletedRotations++;
-                    LastRotationBonus=CycleClearMask==15?RotationBonus:0;
+                    LastRotationBonus=rotationBonus && CycleClearMask==15?RotationBonus:0;
                     if(LastRotationBonus>0){SuccessfulRotations++;Game.AwardBonus(LastRotationBonus);}
                     CycleClearMask=0;
                 }
