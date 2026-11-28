@@ -19,6 +19,20 @@ namespace Cubotris.Gameplay
         [SerializeField] private Color missingColor = new Color(1f, .33f, .38f, 1);
         [SerializeField] private Color separatorColor = new Color(.65f, .75f, .82f, .8f);
 
+        [SerializeField] private Color highlightColor = new Color(1f, 1f, .6f, 1);
+        private readonly System.Collections.Generic.List<int[]> highlighted = new System.Collections.Generic.List<int[]>();
+        private float highlightLeft;
+        public bool IsHighlighting => highlighted.Count > 0;
+
+        /// <summary>Ilumina las vueltas recién borradas durante unos segundos (solo vista).</summary>
+        public void Highlight(System.Collections.Generic.IReadOnlyList<int[]> loops, float seconds)
+        {
+            highlighted.Clear();
+            highlighted.AddRange(loops);
+            highlightLeft = seconds;
+            SetVerticesDirty();
+        }
+
         private CubotrisSession session;
         private int versionSum = int.MinValue, activeFace = -1;
         private RingRun run;
@@ -32,6 +46,7 @@ namespace Cubotris.Gameplay
             bool visible = current.LineRule == LineRuleKind.Vuelta;
             // Se oculta con alfa (no desactivando) para que esta vista siga escuchando a la sesión.
             if (group != null) group.alpha = visible ? 1 : 0;
+            if (highlighted.Count > 0 && (highlightLeft -= Time.deltaTime) <= 0) { highlighted.Clear(); SetVerticesDirty(); }
             if (!visible) return;
             Display(current, current.ActiveFace);
         }
@@ -77,6 +92,14 @@ namespace Cubotris.Gameplay
                     Quad(mesh, left, rect.yMin, barWidth, Mathf.Max(row, 4), missingColor);
                 }
             }
+            // Vueltas recién cerradas: sus alturas (antes del borrado) brillan sobre el perfil.
+            for (int l = 0; l < highlighted.Count; l++)
+                for (int x = 0; x < width && x < highlighted[l].Length; x++)
+                {
+                    int h = highlighted[l][x];
+                    for (int j = l - 1; j >= 0; j--) if (h >= highlighted[j][x]) h++;
+                    Quad(mesh, rect.xMin + x * column, rect.yMin + h * row, column, Mathf.Max(row, 4), highlightColor);
+                }
             for (int face = 1; face < CubotrisSession.FaceCount; face++)
                 Quad(mesh, rect.xMin + face * CubotrisSession.FaceWidth * column - 1, rect.yMin, 2, rect.height, separatorColor);
         }
