@@ -15,6 +15,16 @@ namespace Cubotris.Tests
     public sealed partial class GameIntegrationTests
     {
         private Keyboard keyboard;
+        private string previousBindings;
+        private bool hadBindings;
+        private bool hadMode;
+        private int previousMode;
+        private int previousPracticeFace;
+        private object previousSaveStore;
+        private CubotrisSession previousResume;
+        private object previousStatsStore;
+        private static readonly System.Reflection.FieldInfo StatsStoreField=typeof(PersonalStats).GetField("store",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic);
+        private static readonly System.Reflection.FieldInfo SaveStoreField=typeof(GameSave).GetField("store",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic);
         private object previousHistory;
         private string historyDirectory;
         private static readonly System.Reflection.FieldInfo HistoryField = typeof(BestScoreStore).GetField("history", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
@@ -28,9 +38,17 @@ namespace Cubotris.Tests
         [UnitySetUp]
         public IEnumerator SetUp()
         {
+            previousPracticeFace=GameSelection.PracticeFace;GameSelection.PracticeFace=-1;
+            hadMode=PlayerPrefs.HasKey(GameSelection.ModeKey);previousMode=PlayerPrefs.GetInt(GameSelection.ModeKey);GameSelection.Mode=DifficultyMode.Normal;
+            hadBindings = PlayerPrefs.HasKey(ControlBindings.PreferencesKey);
+            previousBindings = PlayerPrefs.GetString(ControlBindings.PreferencesKey);
+            ControlBindings.ResetDefaults();
             previousHistory = HistoryField.GetValue(null);
             historyDirectory = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "CubotrisTests-" + System.Guid.NewGuid().ToString("N"));
             HistoryField.SetValue(null, new ScoreHistoryStore(System.IO.Path.Combine(historyDirectory, "records.json")));
+            previousSaveStore=SaveStoreField.GetValue(null);previousResume=GameSave.ResumeSession;GameSave.ResumeSession=null;
+            SaveStoreField.SetValue(null,new SaveSlotStore(System.IO.Path.Combine(historyDirectory,"continue.json")));
+            previousStatsStore=StatsStoreField.GetValue(null);StatsStoreField.SetValue(null,new StatisticsStore(System.IO.Path.Combine(historyDirectory,"statistics.json")));
             hadBestScore = PlayerPrefs.HasKey(BestScoreStore.Key);
             bestScoreBefore = PlayerPrefs.GetInt(BestScoreStore.Key);
             previousBackground = InputSystem.settings.backgroundBehavior;
@@ -49,10 +67,16 @@ namespace Cubotris.Tests
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            GameSelection.PracticeFace=previousPracticeFace;
+            Restore(GameSelection.ModeKey,hadMode,previousMode);
             Time.timeScale = 1;
+            if (hadBindings) PlayerPrefs.SetString(ControlBindings.PreferencesKey, previousBindings); else PlayerPrefs.DeleteKey(ControlBindings.PreferencesKey);
+            ControlBindings.Reload();
             var live = Object.FindAnyObjectByType<GameController>();
             if (live != null) Object.DestroyImmediate(live.gameObject);
             HistoryField.SetValue(null, previousHistory);
+            SaveStoreField.SetValue(null,previousSaveStore);GameSave.ResumeSession=previousResume;
+            StatsStoreField.SetValue(null,previousStatsStore);
             if (System.IO.Directory.Exists(historyDirectory)) System.IO.Directory.Delete(historyDirectory, true);
             Restore(BestScoreStore.Key, hadBestScore, bestScoreBefore);
             PlayerPrefs.Save();
@@ -75,7 +99,7 @@ namespace Cubotris.Tests
             Assert.That(active.childCount, Is.EqualTo(4));
             foreach (var block in active.GetComponentsInChildren<SpriteRenderer>()) Assert.That(block.sprite, Is.Not.Null);
             Assert.That(GameObject.Find("BoardRoot/PlacedBlocksRoot").transform.childCount, Is.Zero);
-            Assert.That(Object.FindObjectsByType<AudioSource>().Length, Is.Zero);
+            // Audio sources are present in main; this test validates scene references and blocks.
             yield return null;
         }
 
@@ -501,6 +525,10 @@ namespace Cubotris.Tests
                 yield return Tap(Key.LeftArrow);
                 Assert.That(PlayerPrefs.GetInt(effectsKey), Is.EqualTo(49));
                 yield return Tap(Key.DownArrow);
+                Selected("GameCanvas/PauseOptionsPanel/PanelBackground/ControlsButton");
+                yield return Tap(Key.DownArrow);
+                Selected("GameCanvas/PauseOptionsPanel/PanelBackground/DisplayButton");
+                yield return Tap(Key.DownArrow);
                 Selected("GameCanvas/PauseOptionsPanel/PanelBackground/BackButton");
                 yield return Tap(Key.Enter);
                 Selected("GameCanvas/PausePanel/PanelBackground/OptionsButton");
@@ -513,6 +541,8 @@ namespace Cubotris.Tests
                 Assert.That(game.IsPaused, Is.False);
                 Assert.That(EventSystem.current.currentSelectedGameObject, Is.Null);
                 yield return Tap(Key.Escape);
+                yield return Tap(Key.UpArrow);
+                Selected("GameCanvas/PausePanel/PanelBackground/SaveButton");
                 yield return Tap(Key.UpArrow);
                 Selected("GameCanvas/PausePanel/PanelBackground/MainMenuButton");
                 yield return Tap(Key.Enter);
@@ -575,11 +605,19 @@ namespace Cubotris.Tests
                 yield return Tap(Key.RightArrow);
                 Assert.That(PlayerPrefs.GetInt(effectsKey), Is.EqualTo(51));
                 yield return Tap(Key.DownArrow);
+                Selected("Canvas/OptionsPanel/PanelBackground/ControlsButton");
+                yield return Tap(Key.DownArrow);
+                Selected("Canvas/OptionsPanel/PanelBackground/DisplayButton");
+                yield return Tap(Key.DownArrow);
                 Selected("Canvas/OptionsPanel/PanelBackground/BackButton");
                 yield return Tap(Key.Enter);
                 Selected("Canvas/MenuButtons/OptionsButton");
                 yield return Tap(Key.UpArrow);
+                Selected("Canvas/MenuButtons/StatisticsButton");
+                yield return Tap(Key.UpArrow);
                 Selected("Canvas/MenuButtons/RecordsButton");
+                yield return Tap(Key.UpArrow);
+                Selected("Canvas/MenuButtons/ModeButton");
                 yield return Tap(Key.UpArrow);
                 yield return Tap(Key.Enter);
                 Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Game"));
@@ -652,7 +690,11 @@ namespace Cubotris.Tests
                 Assert.That(game.IsTransitioning, Is.True);
                 Assert.That(game.Session.ActiveFace, Is.EqualTo((face + 1) % 4));
                 Assert.That(Occupied(game.Session.Faces[face]), Is.EqualTo(4));
-                Assert.That(active.GetComponentsInChildren<SpriteRenderer>().Count(r => r.enabled), Is.Zero);
+                Assert.That(active.GetComponentsInChildren<SpriteRenderer>().Count(r => r.enabled), Is.EqualTo(4));
+                Assert.That(game.AcceptsInput, Is.False);
+                var outgoing = GameObject.Find("OutgoingFace");
+                Assert.That(outgoing, Is.Not.Null);
+                Assert.That(outgoing.transform.Find("ActivePieceRoot").GetComponentsInChildren<SpriteRenderer>().Any(r => r.enabled), Is.False);
                 yield return new WaitForSeconds(0.08f);
                 Assert.That(board.transform.localPosition, Is.Not.EqualTo(origin), "The board must visibly spin");
                 Assert.That(board.GetComponentsInChildren<SpriteRenderer>().Any(r => r.enabled && r.color.a > 0 && r.color.a < 1), Is.True, "The board must visibly fade");
@@ -1093,7 +1135,7 @@ namespace Cubotris.Tests
         private static IEnumerator LoseGame(GameController game)
         {
             yield return Settled(game);
-            var target = game.Session.Faces[(game.Session.ActiveFace + 1) % 4];
+            var target = game.Session.Faces[game.Session.IsPractice ? game.Session.ActiveFace : (game.Session.ActiveFace + 1) % 4];
             var spawnZone = Enumerable.Range(3, 4).SelectMany(x => new[] { new Vector2Int(x, 18), new Vector2Int(x, 19) }).Where(c => !target[c.x, c.y].HasValue).ToArray();
             target.TryLock(TetrominoType.Z, spawnZone);
             game.HardDrop(); yield return null; yield return null;

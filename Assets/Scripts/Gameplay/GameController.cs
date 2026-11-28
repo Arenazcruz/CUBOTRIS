@@ -17,8 +17,10 @@ namespace Cubotris.Gameplay
         [SerializeField] private bool flipEnabled = true;
         [Tooltip("Cada cuántos segundos de juego el tablero se voltea (de cabeza / normal).")]
         [SerializeField, Min(1f)] private float flipInterval = 10f;
-        private float flipTimer;
         public bool IsBoardUpsideDown => faceTransition.IsUpsideDown;
+        private bool TargetUpsideDown => flipEnabled && ((long)System.Math.Floor(Session.SurvivalSeconds / Mathf.Max(1f, flipInterval)) & 1) != 0;
+        public event System.Action PieceRotated;
+        public event System.Action<int> PiecePlaced;
 
         public CubotrisSession Session { get; private set; }
         public TetrisGame Model => Session?.Game;
@@ -27,6 +29,9 @@ namespace Cubotris.Gameplay
         public int InputVersion { get; private set; }
         public bool AcceptsInput => isActiveAndEnabled && Model != null && !Model.IsGameOver && !IsPaused && !IsTransitioning && Time.frameCount != transitionFrame;
         public bool SoftDropHeld { get; set; }
+        public bool LeavingWithSave { get; set; }
+        public string SaveNotice { get; private set; }
+        private bool runClosed;
         private int lastRevision = -1;
         private bool skipGravityOnce;
         private int transitionFrame = -1;
@@ -34,14 +39,19 @@ namespace Cubotris.Gameplay
         private ScoreRecord finishedRecord;
         public ScoreRecord FinishedRecord => Model == null || !Model.IsGameOver ? null : (finishedRecord ??= new ScoreRecord
         {
-            id = System.Guid.NewGuid().ToString("N"), score = Model.Score,
+            id = Session.RunId, score = Model.Score, mode = Session.Mode, practice = Session.IsPractice,
             survivalSeconds = Session.SurvivalSeconds, finishedAtUtc = System.DateTimeOffset.UtcNow.ToString("O")
         }).Copy();
 
         private void Start()
         {
-            Session = new CubotrisSession(settings: fallSettings, garbageSettings: garbageSettings);
+            var resumed=GameSave.TakeResume();
+            Session = resumed ?? new CubotrisSession(settings: fallSettings, garbageSettings: garbageSettings, mode: GameSelection.Mode, practiceFace: GameSelection.PracticeFace);
+            IsPaused=resumed!=null;Time.timeScale=IsPaused?0:1;
+            if(IsPaused)ResetInput();
+            RecordStatistics(RunOutcome.Started);
             timedFrame = Time.frameCount;
+            faceTransition.RestoreOrientation(TargetUpsideDown);
             faceTransition.Show(Session);
             Refresh();
         }
@@ -72,14 +82,21 @@ namespace Cubotris.Gameplay
             if (IsPaused || Model == null) return;
             faceTransition.TickFlip(Time.deltaTime); // a flip already started always finishes
             if (!flipEnabled || Model.IsGameOver) return;
-            flipTimer += Time.deltaTime;
-            if (flipTimer < flipInterval) return;
-            flipTimer -= flipInterval;
-            faceTransition.Flip();
+            // The saved active clock excludes pause/face changes and restores the same orientation on continue.
+            if (faceTransition.IsUpsideDown != TargetUpsideDown) faceTransition.Flip();
         }
 
         public void Move(int direction) { if (AcceptsInput) Model.Move(direction); }
-        public void Rotate() { if (AcceptsInput) Model.RotateClockwise(); }
+        public void Rotate() { if (AcceptsInput && Model.RotateClockwise()) PieceRotated?.Invoke(); }
+        public void Hold()
+        {
+            if (!AcceptsInput || !Model.CanHold) return;
+            AdvanceActiveTime();
+            Model.Hold();
+            ResetInput();
+            skipGravityOnce = true;
+            Refresh();
+        }
         public void HardDrop()
         {
             if (!AcceptsInput) return;
@@ -100,8 +117,9 @@ namespace Cubotris.Gameplay
         private void HandlePlacement(int lockedBefore)
         {
             if (Model.PiecesLocked == lockedBefore) return;
+            PiecePlaced?.Invoke(Model.LastClearCount);
             ResetInput();
-            if (Model.IsGameOver) faceTransition.Show(Session);
+            if (Model.IsGameOver || Session.IsPractice) faceTransition.Show(Session);
             else faceTransition.Begin(Session, (Session.ActiveFace + CubotrisSession.FaceCount - 1) % CubotrisSession.FaceCount);
             Refresh();
         }
@@ -118,10 +136,12 @@ namespace Cubotris.Gameplay
 
         public void Restart()
         {
+            Abandon();
+            runClosed=false;SaveNotice=null;LeavingWithSave=false;
             finishedRecord = null;
-            Session = new CubotrisSession(settings: fallSettings, garbageSettings: garbageSettings);
+            Session = new CubotrisSession(settings: fallSettings, garbageSettings: garbageSettings, mode: Session.Mode, practiceFace: Session.IsPractice?Session.ActiveFace:-1);
+            RecordStatistics(RunOutcome.Started);
             timedFrame = Time.frameCount;
-            flipTimer = 0;
             faceTransition.ResetFlip();
             faceTransition.Show(Session);
             IsPaused = false;
@@ -139,14 +159,34 @@ namespace Cubotris.Gameplay
             transitionFrame = Time.frameCount;
         }
 
-        private void OnDestroy() { Time.timeScale = 1; }
+        public void Abandon()=>CloseRun();
+        public void MarkSaved(){LeavingWithSave=true;RecordStatistics(RunOutcome.Suspended);}
+        private void RecordStatistics(RunOutcome outcome)
+        {if(!PersonalStats.Store.TryUpdate(Session,outcome,out string error))SaveNotice=error;}
+        private void CloseRun()
+        {
+            if(runClosed || Session==null)return;
+            runClosed=true;
+            RecordStatistics(Model.IsGameOver?RunOutcome.Completed:RunOutcome.Abandoned);
+            if(!GameSave.Store.TryClose(Session.RunId,out string error))SaveNotice=error;
+        }
+
+        private void PreserveOrAbandon()
+        {
+            if(runClosed || LeavingWithSave || Session==null)return;
+            if(!Model.IsGameOver && GameSave.Store.TryLoad(out var checkpoint,out _) && checkpoint.RunId==Session.RunId)
+            {LeavingWithSave=true;if(!PersonalStats.Store.TryUpdate(checkpoint,RunOutcome.Suspended,out string error))SaveNotice=error;}
+            else CloseRun();
+        }
+        private void OnApplicationQuit(){PreserveOrAbandon();}
+        private void OnDestroy() { PreserveOrAbandon();Time.timeScale = 1; }
 
         private void Refresh()
         {
             if (lastRevision == Model.Revision) return;
             if (!IsTransitioning) boardView.Render(Model);
             // Freeze the timestamp and values when the run ends, before showing its form.
-            if (Model.IsGameOver) _ = FinishedRecord;
+            if (Model.IsGameOver){ _ = FinishedRecord;CloseRun(); }
             linesText.text = Model.LinesCleared.ToString("00");
             scoreText.text = Model.Score.ToString();
             stateText.text = Model.IsGameOver ? "PARTIDA TERMINADA" : IsPaused ? "EN PAUSA" : IsTransitioning ? "CAMBIANDO CARA" : "EN JUEGO";
