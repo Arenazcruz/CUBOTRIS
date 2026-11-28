@@ -12,6 +12,14 @@ namespace Cubotris.Gameplay
             get { int value=PlayerPrefs.GetInt(ModeKey);return Enum.IsDefined(typeof(DifficultyMode),value)?(DifficultyMode)value:DifficultyMode.Normal; }
             set { if(!Enum.IsDefined(typeof(DifficultyMode),value))throw new ArgumentOutOfRangeException(nameof(value));PlayerPrefs.SetInt(ModeKey,(int)value);PlayerPrefs.Save(); }
         }
+        public const string LineRuleKey="Cubotris.LineRule.v1";
+        // Sin preferencia guardada se juega el Modo Vuelta, que es la versión nueva del juego.
+        public static LineRuleKind LineRule
+        {
+            get { int value=PlayerPrefs.GetInt(LineRuleKey,(int)LineRuleKind.Vuelta);return Enum.IsDefined(typeof(LineRuleKind),value)?(LineRuleKind)value:LineRuleKind.Vuelta; }
+            set { if(!Enum.IsDefined(typeof(LineRuleKind),value))throw new ArgumentOutOfRangeException(nameof(value));PlayerPrefs.SetInt(LineRuleKey,(int)value);PlayerPrefs.Save(); }
+        }
+        public static string LineRuleLabel(LineRuleKind rule)=>rule==LineRuleKind.Vuelta?"VUELTA":"CLÁSICO";
     }
     public static class DifficultyRules
     {

@@ -10,7 +10,7 @@ public static partial class FeatureAuthoring
     private static void RelayoutMainMenu(Transform canvas)
     {
         var parent=canvas.Find("MenuButtons");
-        var names=new[]{"PlayButton","ContinueButton","ModeButton","RecordsButton","StatisticsButton","OptionsButton","ExitButton"};
+        var names=new[]{"PlayButton","ContinueButton","LineRuleButton","ModeButton","RecordsButton","StatisticsButton","OptionsButton","ExitButton"};
         var buttons=names.Select(n=>parent.Find(n)).Where(t=>t!=null).Select(t=>t.GetComponent<Button>()).ToArray();
         float height=Mathf.Min(80,(450-(buttons.Length-1)*12)/buttons.Length);
         for(int i=0;i<buttons.Length;i++)

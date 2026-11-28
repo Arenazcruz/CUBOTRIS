@@ -19,6 +19,8 @@ namespace Cubotris.Tests
         private bool hadBindings;
         private bool hadMode;
         private int previousMode;
+        private bool hadLineRule;
+        private int previousLineRule;
         private int previousPracticeFace;
         private object previousSaveStore;
         private CubotrisSession previousResume;
@@ -40,6 +42,8 @@ namespace Cubotris.Tests
         {
             previousPracticeFace=GameSelection.PracticeFace;GameSelection.PracticeFace=-1;
             hadMode=PlayerPrefs.HasKey(GameSelection.ModeKey);previousMode=PlayerPrefs.GetInt(GameSelection.ModeKey);GameSelection.Mode=DifficultyMode.Normal;
+            // Estas pruebas cubren las reglas clásicas; el Modo Vuelta es ahora el predeterminado.
+            hadLineRule=PlayerPrefs.HasKey(GameSelection.LineRuleKey);previousLineRule=PlayerPrefs.GetInt(GameSelection.LineRuleKey);GameSelection.LineRule=LineRuleKind.Clasico;
             hadBindings = PlayerPrefs.HasKey(ControlBindings.PreferencesKey);
             previousBindings = PlayerPrefs.GetString(ControlBindings.PreferencesKey);
             ControlBindings.ResetDefaults();
@@ -69,6 +73,7 @@ namespace Cubotris.Tests
         {
             GameSelection.PracticeFace=previousPracticeFace;
             Restore(GameSelection.ModeKey,hadMode,previousMode);
+            Restore(GameSelection.LineRuleKey,hadLineRule,previousLineRule);
             Time.timeScale = 1;
             if (hadBindings) PlayerPrefs.SetString(ControlBindings.PreferencesKey, previousBindings); else PlayerPrefs.DeleteKey(ControlBindings.PreferencesKey);
             ControlBindings.Reload();
@@ -618,6 +623,8 @@ namespace Cubotris.Tests
                 Selected("Canvas/MenuButtons/RecordsButton");
                 yield return Tap(Key.UpArrow);
                 Selected("Canvas/MenuButtons/ModeButton");
+                yield return Tap(Key.UpArrow);
+                Selected("Canvas/MenuButtons/LineRuleButton");
                 yield return Tap(Key.UpArrow);
                 yield return Tap(Key.Enter);
                 Assert.That(SceneManager.GetActiveScene().name, Is.EqualTo("Game"));

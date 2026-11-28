@@ -27,7 +27,15 @@ namespace Cubotris.UI
 
         private Coroutine notificationRoutine;
         public Text modeText;
+        public Text lineRuleText;
         public Button continueButton;
+
+        /// <summary>Alterna entre Modo Vuelta y Clásico; se guarda para la próxima partida.</summary>
+        public void ToggleLineRule()
+        {
+            GameSelection.LineRule = GameSelection.LineRule == LineRuleKind.Vuelta ? LineRuleKind.Clasico : LineRuleKind.Vuelta;
+            RefreshBest();
+        }
 
         private void OnEnable()
         {
@@ -47,7 +55,7 @@ namespace Cubotris.UI
             if(continueButton==null)return;
             continueButton.interactable=GameSave.Store.HasSave;
             var items=new System.Collections.Generic.List<Selectable>();
-            foreach(string name in new[]{"PlayButton","ContinueButton","ModeButton","RecordsButton","StatisticsButton","OptionsButton","ExitButton"})
+            foreach(string name in new[]{"PlayButton","ContinueButton","LineRuleButton","ModeButton","RecordsButton","StatisticsButton","OptionsButton","ExitButton"})
             {var t=firstButton.transform.parent.Find(name);if(t!=null){var b=t.GetComponent<Button>();if(b.interactable)items.Add(b);}}
             for(int i=0;i<items.Count;i++)items[i].navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnUp=items[(i+items.Count-1)%items.Count],selectOnDown=items[(i+1)%items.Count],selectOnLeft=items[(i+items.Count-1)%items.Count],selectOnRight=items[(i+1)%items.Count]};
         }
@@ -62,6 +70,7 @@ namespace Cubotris.UI
         public void RefreshBest()
         {
             if (modeText != null) modeText.text = "MODO: "+DifficultyRules.Label(GameSelection.Mode);
+            if (lineRuleText != null) lineRuleText.text = "MODO: "+GameSelection.LineRuleLabel(GameSelection.LineRule);
             if (bestScoreText != null) bestScoreText.text = BestScoreStore.Best.ToString();
             if (bestPlayerText != null) bestPlayerText.text = BestScoreStore.PlayerName;
         }

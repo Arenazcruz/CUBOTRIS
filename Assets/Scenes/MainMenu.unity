@@ -2555,7 +2555,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 465, y: -0}
-  m_SizeDelta: {x: 40, y: 54}
+  m_SizeDelta: {x: 40, y: 45}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &234792117
 MonoBehaviour:
@@ -2710,6 +2710,7 @@ RectTransform:
   - {fileID: 516403747}
   - {fileID: 540397193}
   - {fileID: 1847487930}
+  - {fileID: 1737666817}
   - {fileID: 1246832474}
   - {fileID: 712684477}
   - {fileID: 1527854760}
@@ -2888,6 +2889,85 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.InputActionReference
   m_Asset: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   m_ActionId: 44b200b1-1557-4083-816c-b22cbdf77ddf
+--- !u!1 &301175246
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 301175249}
+  - component: {fileID: 301175248}
+  - component: {fileID: 301175247}
+  m_Layer: 0
+  m_Name: Label
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &301175247
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 301175246}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f7201a12d95ffc409449d95f23cf332, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Text
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.06, g: 0.1, b: 0.15, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_FontData:
+    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
+    m_FontSize: 27
+    m_FontStyle: 0
+    m_BestFit: 0
+    m_MinSize: 10
+    m_MaxSize: 40
+    m_Alignment: 3
+    m_AlignByGeometry: 0
+    m_RichText: 1
+    m_HorizontalOverflow: 0
+    m_VerticalOverflow: 0
+    m_LineSpacing: 1
+  m_Text: 'MODO: VUELTA'
+--- !u!222 &301175248
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 301175246}
+  m_CullTransparentMesh: 1
+--- !u!224 &301175249
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 301175246}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1737666817}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 25, y: -0}
+  m_SizeDelta: {x: 420, y: 45}
+  m_Pivot: {x: 0, y: 1}
 --- !u!1 &301926742
 GameObject:
   m_ObjectHideFlags: 0
@@ -4607,7 +4687,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 25, y: -0}
-  m_SizeDelta: {x: 420, y: 54}
+  m_SizeDelta: {x: 420, y: 45}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &438904277
 MonoBehaviour:
@@ -5406,8 +5486,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 248, y: -810}
-  m_SizeDelta: {x: 520, y: 54}
+  m_AnchoredPosition: {x: 248, y: -822}
+  m_SizeDelta: {x: 520, y: 45}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &516403748
 MonoBehaviour:
@@ -5832,19 +5912,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &999000011
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 536954963}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1329db8cb7d0422bb4c662da2cc1a798, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Cubotris.Gameplay::Cubotris.Gameplay.AudioVolumeBinding
-  channel: 1
 --- !u!82 &536954964
 AudioSource:
   m_ObjectHideFlags: 0
@@ -5994,8 +6061,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 248, y: -876}
-  m_SizeDelta: {x: 520, y: 54}
+  m_AnchoredPosition: {x: 248, y: -879}
+  m_SizeDelta: {x: 520, y: 45}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &540397194
 MonoBehaviour:
@@ -6750,7 +6817,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 25, y: -0}
-  m_SizeDelta: {x: 420, y: 54}
+  m_SizeDelta: {x: 420, y: 45}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &600159014
 MonoBehaviour:
@@ -7411,8 +7478,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 248, y: -546}
-  m_SizeDelta: {x: 520, y: 54}
+  m_AnchoredPosition: {x: 248, y: -537}
+  m_SizeDelta: {x: 520, y: 45}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &712684478
 MonoBehaviour:
@@ -7468,9 +7535,9 @@ MonoBehaviour:
     m_Mode: 4
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 799979229}
-    m_SelectOnDown: {fileID: 1246832477}
+    m_SelectOnDown: {fileID: 1737666818}
     m_SelectOnLeft: {fileID: 799979229}
-    m_SelectOnRight: {fileID: 1246832477}
+    m_SelectOnRight: {fileID: 1737666818}
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
@@ -8927,7 +8994,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 248, y: -480}
-  m_SizeDelta: {x: 520, y: 54}
+  m_SizeDelta: {x: 520, y: 45}
   m_Pivot: {x: 0, y: 1}
 --- !u!1 &802081499
 GameObject:
@@ -9741,7 +9808,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 465, y: -0}
-  m_SizeDelta: {x: 40, y: 54}
+  m_SizeDelta: {x: 40, y: 45}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &858813859
 MonoBehaviour:
@@ -11120,6 +11187,19 @@ RectTransform:
   m_AnchoredPosition: {x: 570, y: -210}
   m_SizeDelta: {x: 460, y: 70}
   m_Pivot: {x: 0, y: 1}
+--- !u!114 &999000011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 536954963}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1329db8cb7d0422bb4c662da2cc1a798, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cubotris.Gameplay::Cubotris.Gameplay.AudioVolumeBinding
+  channel: 1
 --- !u!1 &1006250357
 GameObject:
   m_ObjectHideFlags: 0
@@ -13745,8 +13825,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 248, y: -612}
-  m_SizeDelta: {x: 520, y: 54}
+  m_AnchoredPosition: {x: 248, y: -651}
+  m_SizeDelta: {x: 520, y: 45}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1246832475
 MonoBehaviour:
@@ -13801,9 +13881,9 @@ MonoBehaviour:
   m_Navigation:
     m_Mode: 4
     m_WrapAround: 0
-    m_SelectOnUp: {fileID: 712684480}
+    m_SelectOnUp: {fileID: 1737666818}
     m_SelectOnDown: {fileID: 1847487933}
-    m_SelectOnLeft: {fileID: 712684480}
+    m_SelectOnLeft: {fileID: 1737666818}
     m_SelectOnRight: {fileID: 1847487933}
   m_Transition: 1
   m_Colors:
@@ -14934,7 +15014,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 25, y: -0}
-  m_SizeDelta: {x: 420, y: 54}
+  m_SizeDelta: {x: 420, y: 45}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1336306970
 MonoBehaviour:
@@ -16167,7 +16247,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 25, y: -0}
-  m_SizeDelta: {x: 420, y: 54}
+  m_SizeDelta: {x: 420, y: 45}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1441602118
 MonoBehaviour:
@@ -17340,8 +17420,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 248, y: -744}
-  m_SizeDelta: {x: 520, y: 54}
+  m_AnchoredPosition: {x: 248, y: -765}
+  m_SizeDelta: {x: 520, y: 45}
   m_Pivot: {x: 0, y: 1}
 --- !u!1 &1530111873
 GameObject:
@@ -19961,6 +20041,139 @@ MonoBehaviour:
     m_VerticalOverflow: 0
     m_LineSpacing: 1
   m_Text: Selecciona un registro para ver su fecha o eliminarlo.
+--- !u!1 &1737666816
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1737666817}
+  - component: {fileID: 1737666820}
+  - component: {fileID: 1737666819}
+  - component: {fileID: 1737666818}
+  m_Layer: 0
+  m_Name: LineRuleButton
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1737666817
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1737666816}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 301175249}
+  m_Father: {fileID: 268992253}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 248, y: -594}
+  m_SizeDelta: {x: 520, y: 45}
+  m_Pivot: {x: 0, y: 1}
+--- !u!114 &1737666818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1737666816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+  m_Navigation:
+    m_Mode: 4
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 712684480}
+    m_SelectOnDown: {fileID: 1246832477}
+    m_SelectOnLeft: {fileID: 712684480}
+    m_SelectOnRight: {fileID: 1246832477}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
+    m_HighlightedColor: {r: 0.8, g: 1, b: 1, a: 1}
+    m_PressedColor: {r: 0.5, g: 0.7, b: 0.7, a: 1}
+    m_SelectedColor: {r: 0.8, g: 1, b: 1, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 1737666819}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1822913619}
+        m_TargetAssemblyTypeName: Cubotris.UI.MainMenuController, Assembly-CSharp
+        m_MethodName: ToggleLineRule
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: 
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!114 &1737666819
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1737666816}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0.47, g: 0.9, b: 0.75, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 21300000, guid: 37a65a912cd2f134b854caed27194689, type: 3}
+  m_Type: 1
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &1737666820
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1737666816}
+  m_CullTransparentMesh: 1
 --- !u!1 &1739649564
 GameObject:
   m_ObjectHideFlags: 0
@@ -20075,7 +20288,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 465, y: -0}
-  m_SizeDelta: {x: 40, y: 54}
+  m_SizeDelta: {x: 40, y: 45}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1750009176
 MonoBehaviour:
@@ -20346,7 +20559,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 25, y: -0}
-  m_SizeDelta: {x: 420, y: 54}
+  m_SizeDelta: {x: 420, y: 45}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1794043308
 MonoBehaviour:
@@ -20619,7 +20832,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 25, y: -0}
-  m_SizeDelta: {x: 420, y: 54}
+  m_SizeDelta: {x: 420, y: 45}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1812972363
 MonoBehaviour:
@@ -20925,6 +21138,7 @@ MonoBehaviour:
   messageDuration: 3.5
   fadeDuration: 0.15
   modeText: {fileID: 2086533288}
+  lineRuleText: {fileID: 301175247}
   continueButton: {fileID: 712684480}
 --- !u!224 &1822913620
 RectTransform:
@@ -21302,8 +21516,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 248, y: -678}
-  m_SizeDelta: {x: 520, y: 54}
+  m_AnchoredPosition: {x: 248, y: -708}
+  m_SizeDelta: {x: 520, y: 45}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1847487931
 MonoBehaviour:
@@ -21592,7 +21806,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 465, y: -0}
-  m_SizeDelta: {x: 40, y: 54}
+  m_SizeDelta: {x: 40, y: 45}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1865046181
 MonoBehaviour:
@@ -23816,7 +24030,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 25, y: -0}
-  m_SizeDelta: {x: 420, y: 54}
+  m_SizeDelta: {x: 420, y: 45}
   m_Pivot: {x: 0, y: 1}
 --- !u!1 &2099280571
 GameObject:

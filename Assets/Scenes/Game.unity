@@ -14911,6 +14911,7 @@ GameObject:
   - component: {fileID: 1341950603}
   - component: {fileID: 1341950605}
   - component: {fileID: 1341950604}
+  - component: {fileID: 1341950606}
   m_Layer: 0
   m_Name: LinesLabel
   m_TagString: Untagged
@@ -14979,6 +14980,21 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1341950602}
   m_CullTransparentMesh: 1
+--- !u!114 &1341950606
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1341950602}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e34fb8834142c84eb2bb2de39ec8902, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Cubotris.Gameplay::Cubotris.Gameplay.LineRuleHud
+  game: {fileID: 1311251397}
+  linesLabel: {fileID: 1341950604}
+  rotationBonusPanel: {fileID: 741513455}
 --- !u!1 &1349921396
 GameObject:
   m_ObjectHideFlags: 0
