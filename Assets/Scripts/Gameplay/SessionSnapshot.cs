@@ -93,9 +93,9 @@ namespace Cubotris.Gameplay
                 held=HeldPiece.HasValue?(int)HeldPiece.Value:-1,heldColor=HeldPieceColor,holdUsed=HoldUsed,nextColor=nextPieceColor,lastColor=lastPieceColorIndex,colorRandom=colorRandom.State,
                 fallTime=fallTime,softDrop=wasSoftDropping,score=Score,lineScore=LineScore,lines=LinesCleared,piecesLocked=PiecesLocked,lastClear=LastClearCount,combo=ComboChain,maxCombo=MaxCombo,lastComboBonus=LastComboBonus,comboScore=ComboBonusScore};
         }
-        internal TetrisGame(TetrisSnapshot s,BoardState board,Func<BoardState> next,Func<bool> after)
+        internal TetrisGame(TetrisSnapshot s,BoardState board,Func<BoardState> next,Func<bool> after,ILineRule rule=null)
         {
-            Board=board;source=new SevenBag(s.bag);settings=JsonUtility.FromJson<FallSettings>(JsonUtility.ToJson(s.settings));nextBoard=next;afterLock=after;
+            Board=board;source=new SevenBag(s.bag);settings=JsonUtility.FromJson<FallSettings>(JsonUtility.ToJson(s.settings));nextBoard=next;afterLock=after;lineRule=rule??new ClassicLineRule();
             colorRandom=StatefulRandom.Restore(s.colorRandom);lastPieceColorIndex=s.lastColor;nextPieceColor=s.nextColor;fallTime=s.fallTime;wasSoftDropping=s.softDrop;
             Active=new ActivePiece(s.active.type,s.active.rotation,new Vector2Int(s.active.x,s.active.y),s.active.color);
             SnapshotCheck.Require(board.CanPlace(Active.Cells),"La pieza guardada no cabe en el tablero.");HasActivePiece=true;
