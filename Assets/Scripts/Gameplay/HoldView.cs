@@ -22,7 +22,7 @@ namespace Cubotris.Gameplay
             foreach (var cell in cells) { min = Vector2.Min(min, cell); max = Vector2.Max(max, cell); }
             for (int i = 0; i < blocks.Length && i < cells.Length; i++)
             {
-                blocks[i].sprite = sprites[(int)model.HeldPiece.Value];
+                blocks[i].sprite = sprites[TetrominoData.SpriteIndex(model.HeldPiece.Value)];
                 blocks[i].color = model.HeldPieceColor;
                 blocks[i].rectTransform.anchoredPosition = ((Vector2)cells[i] - (min + max) * .5f) * 36;
             }

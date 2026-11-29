@@ -90,7 +90,7 @@ namespace Cubotris.Gameplay
             var center = (min + max) * 0.5f;
             for (int i = 0; i < nextBlocks.Length && i < cells.Length; i++)
             {
-                nextBlocks[i].sprite = pieceSprites[(int)nextPiece.Value];
+                nextBlocks[i].sprite = pieceSprites[TetrominoData.SpriteIndex(nextPiece.Value)];
                 nextBlocks[i].color = nextPieceColor.Value;
                 nextBlocks[i].rectTransform.anchoredPosition = ((Vector2)cells[i] - center) * previewCellSize;
                 nextBlocks[i].rectTransform.sizeDelta = Vector2.one * previewCellSize * 0.94f;

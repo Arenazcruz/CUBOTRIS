@@ -2,7 +2,8 @@ using UnityEngine;
 
 namespace Cubotris.Gameplay
 {
-    public enum TetrominoType { I, O, T, S, Z, J, L }
+    // Las piezas nuevas van AL FINAL para no cambiar los números guardados de las clásicas.
+    public enum TetrominoType { I, O, T, S, Z, J, L, Punto, Dupla, TriI, TriL, Puente, Escalera }
 
     /// <summary>Cómo gira una forma: sobre una celda (entero), sobre una esquina entre celdas (medio, como la I) o nada.</summary>
     public enum PieceRotation { Entero, Medio, NoRota }
@@ -17,8 +18,15 @@ namespace Cubotris.Gameplay
         private static readonly PieceRotation[] Pivots =
         {
             PieceRotation.Medio, PieceRotation.NoRota, PieceRotation.Entero, PieceRotation.Entero,
-            PieceRotation.Entero, PieceRotation.Entero, PieceRotation.Entero
+            PieceRotation.Entero, PieceRotation.Entero, PieceRotation.Entero,
+            // Punto, Dupla, TriI, TriL, Puente, Escalera
+            PieceRotation.NoRota, PieceRotation.Medio, PieceRotation.Entero, PieceRotation.Entero,
+            PieceRotation.Entero, PieceRotation.Entero
         };
+
+        // Las piezas nuevas reutilizan la textura de una clásica parecida (el color lo pone cada pieza).
+        private static readonly int[] SpriteIndices = { 0, 1, 2, 3, 4, 5, 6, 1, 0, 0, 5, 2, 3 };
+        public static int SpriteIndex(TetrominoType type) => SpriteIndices[(int)type];
 
         private static readonly Vector2Int[][] Shapes =
         {
@@ -28,7 +36,14 @@ namespace Cubotris.Gameplay
             new[] { new Vector2Int(-1, 0), new Vector2Int(0, 0), new Vector2Int(0, 1), new Vector2Int(1, 1) },
             new[] { new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(-1, 1), new Vector2Int(0, 1) },
             new[] { new Vector2Int(-1, 0), new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(-1, 1) },
-            new[] { new Vector2Int(-1, 0), new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(1, 1) }
+            new[] { new Vector2Int(-1, 0), new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(1, 1) },
+            // Piezas nuevas del Modo Vuelta: chicas para rellenar escalones y de 5 para relieves complicados.
+            new[] { new Vector2Int(0, 0) },
+            new[] { new Vector2Int(0, 0), new Vector2Int(1, 0) },
+            new[] { new Vector2Int(-1, 0), new Vector2Int(0, 0), new Vector2Int(1, 0) },
+            new[] { new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(0, 1) },
+            new[] { new Vector2Int(-1, 0), new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(-1, 1), new Vector2Int(1, 1) },
+            new[] { new Vector2Int(-1, -1), new Vector2Int(0, -1), new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(1, 1) }
         };
 
         public static int CellCount(TetrominoType type) => Shapes[(int)type].Length;

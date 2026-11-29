@@ -75,7 +75,7 @@ namespace Cubotris.Gameplay
 
         private void SetBlock(SpriteRenderer renderer, TetrominoType type, Vector2Int cell, Color color)
         {
-            renderer.sprite = pieceSprites[(int)type];
+            renderer.sprite = pieceSprites[TetrominoData.SpriteIndex(type)];
             renderer.color = color;
             renderer.transform.localPosition = new Vector3(cell.x + 0.5f, cell.y + 0.5f, 0);
             var size = renderer.sprite.bounds.size;
