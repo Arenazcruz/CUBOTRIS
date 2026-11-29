@@ -4,8 +4,22 @@ namespace Cubotris.Gameplay
 {
     public enum TetrominoType { I, O, T, S, Z, J, L }
 
+    /// <summary>Cómo gira una forma: sobre una celda (entero), sobre una esquina entre celdas (medio, como la I) o nada.</summary>
+    public enum PieceRotation { Entero, Medio, NoRota }
+
     public static class TetrominoData
     {
+        /// <summary>Máximo de bloques por pieza: las vistas reservan este número y ocultan los que sobran.</summary>
+        public const int MaxCells = 5;
+
+        // Formas de largo variable (de 1 a MaxCells celdas). En rotación 0 ninguna celda puede tener dy > 1,
+        // porque las piezas aparecen en y = Height - 2.
+        private static readonly PieceRotation[] Pivots =
+        {
+            PieceRotation.Medio, PieceRotation.NoRota, PieceRotation.Entero, PieceRotation.Entero,
+            PieceRotation.Entero, PieceRotation.Entero, PieceRotation.Entero
+        };
+
         private static readonly Vector2Int[][] Shapes =
         {
             new[] { new Vector2Int(-1, 0), new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(2, 0) },
@@ -17,18 +31,23 @@ namespace Cubotris.Gameplay
             new[] { new Vector2Int(-1, 0), new Vector2Int(0, 0), new Vector2Int(1, 0), new Vector2Int(1, 1) }
         };
 
+        public static int CellCount(TetrominoType type) => Shapes[(int)type].Length;
+        public static PieceRotation Pivot(TetrominoType type) => Pivots[(int)type];
+
         public static Vector2Int[] Cells(TetrominoType type, int rotation, Vector2Int position)
         {
-            var result = new Vector2Int[4];
+            var shape = Shapes[(int)type];
+            var pivot = Pivots[(int)type];
+            var result = new Vector2Int[shape.Length];
             int turns = ((rotation % 4) + 4) % 4;
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < shape.Length; i++)
             {
-                Vector2Int cell = Shapes[(int)type][i];
-                if (type != TetrominoType.O)
+                Vector2Int cell = shape[i];
+                if (pivot != PieceRotation.NoRota)
                 {
-                    // I rotates around its half-cell pivot; the other pieces use an integer pivot.
+                    // Pivote medio: gira sobre la esquina entre celdas (como la I); entero: sobre una celda.
                     for (int turn = 0; turn < turns; turn++)
-                        cell = type == TetrominoType.I
+                        cell = pivot == PieceRotation.Medio
                             ? new Vector2Int(cell.y + 1, -cell.x)
                             : new Vector2Int(cell.y, -cell.x);
                 }

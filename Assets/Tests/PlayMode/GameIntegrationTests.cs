@@ -101,8 +101,10 @@ namespace Cubotris.Tests
             var roots = SceneManager.GetActiveScene().GetRootGameObjects();
             Assert.That(roots.SelectMany(r => r.GetComponentsInChildren<Component>(true)).All(c => c != null), Is.True);
             var active = GameObject.Find("BoardRoot/ActivePieceRoot").transform;
-            Assert.That(active.childCount, Is.EqualTo(4));
-            foreach (var block in active.GetComponentsInChildren<SpriteRenderer>()) Assert.That(block.sprite, Is.Not.Null);
+            // Se reservan MaxCells bloques; solo se ven tantos como celdas tenga la pieza.
+            Assert.That(active.childCount, Is.EqualTo(TetrominoData.MaxCells));
+            Assert.That(active.GetComponentsInChildren<SpriteRenderer>().Count(r => r.enabled), Is.EqualTo(TetrominoData.CellCount(game.Model.Active.Type)));
+            foreach (var block in active.GetComponentsInChildren<SpriteRenderer>().Where(r => r.enabled)) Assert.That(block.sprite, Is.Not.Null);
             Assert.That(GameObject.Find("BoardRoot/PlacedBlocksRoot").transform.childCount, Is.Zero);
             // Audio sources are present in main; this test validates scene references and blocks.
             yield return null;
@@ -429,7 +431,7 @@ namespace Cubotris.Tests
                 Assert.That(game.Model.HasActivePiece, Is.True);
                 Assert.That(game.AcceptsInput, Is.True);
                 Assert.That(GameObject.Find("BoardRoot/PlacedBlocksRoot").transform.childCount, Is.Zero);
-                Assert.That(GameObject.Find("BoardRoot/ActivePieceRoot").transform.childCount, Is.EqualTo(4));
+                Assert.That(GameObject.Find("BoardRoot/ActivePieceRoot").transform.childCount, Is.EqualTo(TetrominoData.MaxCells));
                 Assert.That(BestScoreStore.Best, Is.EqualTo(100));
             }
             finally { InputSystem.RemoveDevice(mouse); }
@@ -820,12 +822,13 @@ namespace Cubotris.Tests
         {
             var game = Object.FindAnyObjectByType<GameController>();
             var preview = GameObject.Find("GameCanvas/NextPiecePanel/PiecePreview").GetComponentsInChildren<Image>();
-            Assert.That(preview.Length, Is.EqualTo(4));
+            Assert.That(preview.Length, Is.EqualTo(TetrominoData.MaxCells));
             for (int face = 0; face < 8; face++)
             {
                 var expected = game.Model.NextPiece;
                 var cells = TetrominoData.Cells(expected, 0, Vector2Int.zero);
-                for (int i = 0; i < 4; i++)
+                for (int i = cells.Length; i < preview.Length; i++) Assert.That(preview[i].enabled, Is.False);
+                for (int i = 0; i < cells.Length; i++)
                 {
                     Assert.That(preview[i].enabled, Is.True);
                     Assert.That(preview[i].sprite, Is.Not.Null);
@@ -878,7 +881,7 @@ namespace Cubotris.Tests
         {
             var game = Object.FindAnyObjectByType<GameController>();
             var ghosts = GameObject.Find("BoardRoot/GhostPieceRoot").GetComponentsInChildren<SpriteRenderer>();
-            Assert.That(ghosts.Length, Is.EqualTo(4));
+            Assert.That(ghosts.Length, Is.EqualTo(TetrominoData.MaxCells));
             AssertGhost(game, ghosts);
             game.Move(-1); yield return null; yield return null; AssertGhost(game, ghosts);
             game.Rotate(); yield return null; yield return null; AssertGhost(game, ghosts);
@@ -917,7 +920,7 @@ namespace Cubotris.Tests
             ButtonAt("PausePanel/PanelBackground/RestartButton").onClick.Invoke(); yield return null; yield return null;
             for (int i = 0; i < 4; i++) { Assert.That(Occupied(game.Session.Faces[i]), Is.Zero); AssertMini(minis[i], game.Session.Faces[i]); }
             Assert.That(overview.Find("Face1/Marker").GetComponent<Text>().text, Is.EqualTo("ACTUAL"));
-            Assert.That(preview.Find("PiecePreview").GetComponentsInChildren<Image>().All(i => i.enabled), Is.True);
+            Assert.That(preview.Find("PiecePreview").GetComponentsInChildren<Image>().Count(i => i.enabled), Is.EqualTo(TetrominoData.CellCount(game.Model.NextPiece)));
             yield return LoseGame(game);
             for (int i = 0; i < 4; i++) AssertMini(minis[i], game.Session.Faces[i]);
             Assert.That(preview.Find("PiecePreview").GetComponentsInChildren<Image>().All(i => !i.enabled), Is.True);
@@ -926,7 +929,7 @@ namespace Cubotris.Tests
             ButtonAt("GameOverNotice/PanelBackground/RetryButton").onClick.Invoke(); yield return null; yield return null;
             for (int i = 0; i < 4; i++) AssertMini(minis[i], game.Session.Faces[i]);
             AssertGhost(game, GameObject.Find("BoardRoot/GhostPieceRoot").GetComponentsInChildren<SpriteRenderer>());
-            Assert.That(preview.Find("PiecePreview").GetComponentsInChildren<Image>().All(i => i.enabled), Is.True);
+            Assert.That(preview.Find("PiecePreview").GetComponentsInChildren<Image>().Count(i => i.enabled), Is.EqualTo(TetrominoData.CellCount(game.Model.NextPiece)));
         }
 
         [UnityTest]
@@ -1126,6 +1129,9 @@ namespace Cubotris.Tests
         {
             var landing = game.Model.GetLandingPiece().Value;
             if (landing.Position == game.Model.Active.Position) { Assert.That(ghosts.All(r => !r.enabled), Is.True); return; }
+            // Los bloques fantasma que sobran (pieza con menos de MaxCells celdas) quedan ocultos.
+            Assert.That(ghosts.Skip(landing.Cells.Length).All(r => !r.enabled), Is.True);
+            ghosts = ghosts.Take(landing.Cells.Length).ToArray();
             Assert.That(ghosts.All(r => r.enabled && r.color.a >= 0.1f && r.color.a <= 0.5f), Is.True);
             var rendered = ghosts.Select(r => new Vector2Int(Mathf.FloorToInt(r.transform.localPosition.x), Mathf.FloorToInt(r.transform.localPosition.y))).ToArray();
             CollectionAssert.AreEquivalent(landing.Cells, rendered);

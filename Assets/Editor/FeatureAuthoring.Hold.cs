@@ -19,8 +19,8 @@ public static partial class FeatureAuthoring
         Label("Title",panel,"RESERVA",25,10,390,45,27).color=Mint;
         view.status=Label("Status",panel,"",25,170,390,40,21,TextAnchor.MiddleCenter);
         var preview=Node("PiecePreview",panel);Place(preview,220,115,0,0);
-        view.blocks=new Image[4];
-        for(int i=0;i<4;i++) { var block=Node("Block"+i,preview);block.sizeDelta=Vector2.one*34;view.blocks[i]=block.gameObject.AddComponent<Image>();view.blocks[i].raycastTarget=false; }
+        view.blocks=new Image[TetrominoData.MaxCells];
+        for(int i=0;i<TetrominoData.MaxCells;i++) { var block=Node("Block"+i,preview);block.sizeDelta=Vector2.one*34;view.blocks[i]=block.gameObject.AddComponent<Image>();view.blocks[i].raycastTarget=false; }
         var serialized=new SerializedObject(Object.FindAnyObjectByType<GameHudView>());var sprites=serialized.FindProperty("pieceSprites");
         view.sprites=Enumerable.Range(0,sprites.arraySize).Select(i=>(Sprite)sprites.GetArrayElementAtIndex(i).objectReferenceValue).ToArray();
         var controls=canvas.Find("Controls");Place(controls,1120,950,440,100);
