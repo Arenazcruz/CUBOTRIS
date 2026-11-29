@@ -77,6 +77,24 @@ namespace Cubotris.Gameplay
             return true;
         }
 
+        /// <summary>
+        /// Quita una celda y baja 1 todo lo que hay encima en esa columna.
+        /// Lo que está debajo no se mueve: así una vuelta en contorno deja escalones por dentro.
+        /// </summary>
+        public void RemoveAndDrop(int x, int y)
+        {
+            if (x < 0 || x >= Width) throw new ArgumentOutOfRangeException(nameof(x));
+            if (y < 0 || y >= Height) throw new ArgumentOutOfRangeException(nameof(y));
+            for (int row = y; row < Height - 1; row++)
+            {
+                cells[x, row] = cells[x, row + 1];
+                blockColors[x, row] = blockColors[x, row + 1];
+            }
+            cells[x, Height - 1] = null;
+            blockColors[x, Height - 1] = null;
+            Version++;
+        }
+
         public int ClearFullRows()
         {
             int destination = 0;

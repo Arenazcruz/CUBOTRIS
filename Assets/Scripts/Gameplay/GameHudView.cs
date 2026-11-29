@@ -8,7 +8,7 @@ namespace Cubotris.Gameplay
         [SerializeField] private GameController game;
         [SerializeField] private FaceTransitionView transition;
         [SerializeField] private Sprite[] pieceSprites = new Sprite[7];
-        [SerializeField] private Image[] nextBlocks = new Image[4];
+        [SerializeField] private Image[] nextBlocks = new Image[TetrominoData.MaxCells];
         [SerializeField, Min(1)] private float previewCellSize = 42;
         [SerializeField] private MiniBoardView[] miniBoards = new MiniBoardView[4];
         [SerializeField] private Image[] faceBorders = new Image[4];
@@ -81,15 +81,16 @@ namespace Cubotris.Gameplay
             hasPreview = true;
             shownPiece = nextPiece;
             shownPieceColor = nextPieceColor;
-            foreach (var block in nextBlocks) block.enabled = nextPiece.HasValue;
+            var cells = nextPiece.HasValue ? TetrominoData.Cells(nextPiece.Value, 0, Vector2Int.zero) : new Vector2Int[0];
+            // Solo se muestran tantos bloques como tenga la pieza; el resto queda oculto.
+            for (int i = 0; i < nextBlocks.Length; i++) nextBlocks[i].enabled = i < cells.Length;
             if (!nextPiece.HasValue) return;
-            var cells = TetrominoData.Cells(nextPiece.Value, 0, Vector2Int.zero);
             Vector2 min = cells[0], max = cells[0];
             foreach (var cell in cells) { min = Vector2.Min(min, cell); max = Vector2.Max(max, cell); }
             var center = (min + max) * 0.5f;
-            for (int i = 0; i < nextBlocks.Length; i++)
+            for (int i = 0; i < nextBlocks.Length && i < cells.Length; i++)
             {
-                nextBlocks[i].sprite = pieceSprites[(int)nextPiece.Value];
+                nextBlocks[i].sprite = pieceSprites[TetrominoData.SpriteIndex(nextPiece.Value)];
                 nextBlocks[i].color = nextPieceColor.Value;
                 nextBlocks[i].rectTransform.anchoredPosition = ((Vector2)cells[i] - center) * previewCellSize;
                 nextBlocks[i].rectTransform.sizeDelta = Vector2.one * previewCellSize * 0.94f;

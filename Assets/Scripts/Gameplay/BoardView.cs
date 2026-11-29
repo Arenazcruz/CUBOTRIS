@@ -8,11 +8,11 @@ namespace Cubotris.Gameplay
         [SerializeField] private Transform activePieceRoot;
         [SerializeField] private Transform placedBlocksRoot;
         [SerializeField] private Sprite[] pieceSprites = new Sprite[7];
-        [SerializeField] private SpriteRenderer[] ghostBlocks = new SpriteRenderer[4];
+        [SerializeField] private SpriteRenderer[] ghostBlocks = new SpriteRenderer[TetrominoData.MaxCells];
         [SerializeField, Range(0.1f, 0.5f)] private float ghostOpacity = 0.25f;
         [SerializeField, Range(0.5f, 1f)] private float blockFill = 0.96f;
 
-        private readonly SpriteRenderer[] activeBlocks = new SpriteRenderer[4];
+        private readonly SpriteRenderer[] activeBlocks = new SpriteRenderer[TetrominoData.MaxCells];
         private SpriteRenderer[,] placedBlocks;
         private int boardVersion = -1;
         private BoardState renderedBoard;
@@ -23,7 +23,8 @@ namespace Cubotris.Gameplay
             var landing = showGhost ? game.GetLandingPiece() : null;
             if (!landing.HasValue || landing.Value.Position == game.Active.Position) return;
             var cells = landing.Value.Cells;
-            for (int i = 0; i < ghostBlocks.Length; i++)
+            // Las piezas tienen de 1 a MaxCells bloques: los que sobran quedan ocultos.
+            for (int i = 0; i < ghostBlocks.Length && i < cells.Length; i++)
             {
                 var block = ghostBlocks[i];
                 if (block == null) continue;
@@ -64,17 +65,17 @@ namespace Cubotris.Gameplay
                 boardVersion = board.Version;
             }
             var positions = active?.Cells;
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < activeBlocks.Length; i++)
             {
                 if (activeBlocks[i] == null) activeBlocks[i] = Instantiate(blockPrefab, activePieceRoot);
-                activeBlocks[i].enabled = active.HasValue;
+                activeBlocks[i].enabled = active.HasValue && i < positions.Length;
                 if (activeBlocks[i].enabled) SetBlock(activeBlocks[i], active.Value.Type, positions[i], active.Value.Color);
             }
         }
 
         private void SetBlock(SpriteRenderer renderer, TetrominoType type, Vector2Int cell, Color color)
         {
-            renderer.sprite = pieceSprites[(int)type];
+            renderer.sprite = pieceSprites[TetrominoData.SpriteIndex(type)];
             renderer.color = color;
             renderer.transform.localPosition = new Vector3(cell.x + 0.5f, cell.y + 0.5f, 0);
             var size = renderer.sprite.bounds.size;

@@ -35,6 +35,7 @@ namespace Cubotris.Gameplay
         private readonly FallSettings settings;
         private readonly Func<BoardState> nextBoard;
         private readonly Func<bool> afterLock;
+        private readonly ILineRule lineRule;
         private readonly StatefulRandom colorRandom = new StatefulRandom();
         private int lastPieceColorIndex = -1;
         private Color nextPieceColor;
@@ -64,13 +65,15 @@ namespace Cubotris.Gameplay
         public float GravityInterval => Mathf.Max(0.01f, settings.minimumInterval,
             settings.initialInterval * Mathf.Pow(Mathf.Clamp(settings.speedMultiplier, 0.1f, 1f), LinesCleared / Mathf.Max(1, settings.linesPerStep)));
 
-        public TetrisGame(BoardState board = null, IPieceSource source = null, FallSettings settings = null, Func<BoardState> nextBoard = null, Func<bool> afterLock = null)
+        public TetrisGame(BoardState board = null, IPieceSource source = null, FallSettings settings = null, Func<BoardState> nextBoard = null, Func<bool> afterLock = null, ILineRule lineRule = null)
         {
             Board = board ?? new BoardState();
             this.source = source ?? new SevenBag();
             this.settings = settings ?? new FallSettings();
             this.nextBoard = nextBoard;
             this.afterLock = afterLock;
+            // Sin regla explícita se juega con las reglas clásicas de siempre.
+            this.lineRule = lineRule ?? new ClassicLineRule();
             nextPieceColor = RandomPieceColor();
             Spawn();
         }
@@ -175,10 +178,10 @@ namespace Cubotris.Gameplay
             }
             PiecesLocked++;
             HoldUsed = false;
-            int cleared = Board.ClearFullRows();
+            int cleared = lineRule.Clear(Board);
             LastClearCount = cleared;
             LinesCleared += cleared;
-            int points = cleared switch { 1 => 100, 2 => 300, 3 => 500, 4 => 800, _ => 0 };
+            int points = lineRule.Points(cleared);
             LineScore += points;
             Score += points;
             ComboChain = cleared > 0 ? ComboChain + 1 : 0;

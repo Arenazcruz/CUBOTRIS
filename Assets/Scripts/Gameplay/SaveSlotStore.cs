@@ -25,7 +25,7 @@ namespace Cubotris.Gameplay
             string json=File.ReadAllText(FilePath);
             if(!json.Contains("\"version\"") || !json.Contains("\"format\"") || !json.Contains("\"status\""))throw new InvalidDataException("Archivo incompleto.");
             var data=JsonUtility.FromJson<SessionSnapshot>(json);
-            if(data==null || data.version!=1 || data.format!="CUBOTRIS_SAVE")throw new InvalidDataException("Formato incompatible.");
+            if(data==null || (data.version!=1 && data.version!=SessionSnapshot.CurrentVersion) || data.format!="CUBOTRIS_SAVE")throw new InvalidDataException("Formato incompatible.");
             return data;
         }
         public bool TryLoad(out CubotrisSession session,out string error)
