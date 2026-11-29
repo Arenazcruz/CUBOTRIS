@@ -60,9 +60,15 @@ namespace Cubotris.Gameplay
             {
                 ringRule = new RingLineRule(Faces, FaceWidth);
                 fall.linesPerStep = RingLinesPerStep; // Fall ya devuelve una copia: no se toca la configuración original.
+                // Vuelta usa la bolsa con piezas nuevas; Clásico sigue con SevenBag.
+                source ??= new PieceBag();
             }
+            Bag = source as PieceBag;
             Game = new TetrisGame(boards[ActiveFace], source, fall, AdvanceFace, ApplyPendingGarbage, ringRule);
         }
+
+        /// <summary>Bolsa con desbloqueos (solo Modo Vuelta); null en Clásico.</summary>
+        public PieceBag Bag { get; }
 
         public double FaceElapsedSeconds(int face) => elapsed[face];
         public double SecondsUntilGarbage(int face) => face == 0 ? 0 : intervals[face] - elapsed[face];
@@ -84,6 +90,8 @@ namespace Cubotris.Gameplay
         private bool ApplyPendingGarbage()
         {
             totalFaceLines[ActiveFace] += Game.LastClearCount;
+            // Antes de que salga la próxima pieza: así la siguiente bolsa ya incluye lo desbloqueado.
+            if (Bag != null) Bag.TotalLoops = Game.LinesCleared;
             if(!IsPractice)
             {
                 // En Vuelta cada vuelta ya pasa por las 4 caras: el bonus de 4 caras se apaga.
